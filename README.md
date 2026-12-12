@@ -1,21 +1,21 @@
-<div align="center">
-  <img src="docs/assets/mitis-mark.svg" width="88" alt="mitis">
-  &nbsp;&nbsp;&nbsp;
+<a href="https://mitis.dev/en/open-source/#charts">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/helm-icon-white.svg">
-    <img src="docs/assets/helm-icon-color.svg" width="88" alt="Helm">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
+    <img src="docs/assets/banner-light.png" width="100%" alt="mitis — Helm charts for Kubernetes.">
   </picture>
-  <h1>mitis charts</h1>
-  <p><b>Describe a service, not a pile of Kubernetes manifests.</b><br>
-  Small, opinionated Helm charts with a typed values interface<br>
-  for running services and promoting them across environments.</p>
-  <p><sub>Maintained by <a href="https://mitis.dev">mitis</a> - Kubernetes &amp; FinOps</sub></p>
+</a>
+
+<div align="center">
+  <p><b>One file per service, from development to production.</b><br>
+  Typed Helm charts for running services on Kubernetes<br>
+  and promoting releases across environments.</p>
+  <p><a href="docs/prerequisites.md">Prerequisites</a> · <a href="#quick-start">Quick start</a> · <a href="https://mitis.dev/en/open-source/#charts">More from mitis</a></p>
   <p>
-    <a href="https://github.com/mitis-cloud/charts/pkgs/container/charts%2Fservice"><img alt="service chart" src="https://img.shields.io/github/v/tag/mitis-cloud/charts?filter=service-v*&style=for-the-badge&label=chart&color=1f6feb"></a>
-    <a href="https://github.com/mitis-cloud/charts/pkgs/container/charts%2Fdelivery"><img alt="delivery chart" src="https://img.shields.io/github/v/tag/mitis-cloud/charts?filter=delivery-v*&style=for-the-badge&label=chart&color=1f6feb"></a>
-    <a href="https://github.com/mitis-cloud/charts/actions/workflows/ci.yaml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/mitis-cloud/charts/ci.yaml?branch=main&style=for-the-badge&label=build"></a>
-    <a href="https://github.com/mitis-cloud/charts/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/mitis-cloud/charts?style=for-the-badge&color=2ea043"></a>
-    <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/mitis-cloud/charts?style=for-the-badge"></a>
+    <a href="https://github.com/mitis-cloud/charts/pkgs/container/charts%2Fservice"><img alt="service chart" src="https://img.shields.io/github/v/tag/mitis-cloud/charts?filter=service-v*&style=flat-square&labelColor=101725&label=service&color=2854f5"></a>
+    <a href="https://github.com/mitis-cloud/charts/pkgs/container/charts%2Fdelivery"><img alt="delivery chart" src="https://img.shields.io/github/v/tag/mitis-cloud/charts?filter=delivery-v*&style=flat-square&labelColor=101725&label=delivery&color=2854f5"></a>
+    <a href="https://github.com/mitis-cloud/charts/actions/workflows/ci.yaml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/mitis-cloud/charts/ci.yaml?branch=main&style=flat-square&labelColor=101725&label=build"></a>
+    <a href="https://github.com/mitis-cloud/charts/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/mitis-cloud/charts?style=flat-square&labelColor=101725&color=2854f5"></a>
+    <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/mitis-cloud/charts?style=flat-square&labelColor=101725&color=2854f5"></a>
   </p>
 </div>
 
