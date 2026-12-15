@@ -870,6 +870,54 @@ class ServiceContract(unittest.TestCase):
         values["http"]["healthcheck"] = {"port": "management"}
         render(self.chart, self.base, values, {"render": {"routing": "gateway"}}, success=False)
 
+    def test_oidc_is_scoped_to_each_ingress(self):
+        provider = {
+            "issuer": "https://id.example.org/",
+            "authorizationEndpoint": "https://id.example.org/authorize",
+            "tokenEndpoint": "https://id.example.org/token",
+            "userInfoEndpoint": "https://id.example.org/userinfo",
+            "secretName": "reports-client",
+        }
+        route = {"exposure": "public", "subdomain": "reports", "oidc": provider}
+        values = {
+            "domain": "example.org",
+            "ports": {"http": 8000},
+            "http": {
+                **route,
+                "also": {
+                    "admin": {**route, "subdomain": "admin", "oidc": {
+                        **provider, "secretName": "admin-client", "scope": "openid email", "sessionTimeout": 300,
+                    }},
+                    "internal": {"exposure": "private", "subdomain": "internal"},
+                },
+            },
+        }
+        docs = render(self.chart, self.base, values)
+        prefix = "alb.ingress.kubernetes.io/auth-"
+        auth = {
+            d["metadata"]["name"]: {k[len(prefix):]: v for k, v in d["metadata"]["annotations"].items() if k.startswith(prefix)}
+            for d in docs if d["kind"] == "Ingress"
+        }
+        self.assertEqual(auth["sample-internal"], {})
+        for name, secret, scope, timeout in [
+            ("sample", "reports-client", "openid", "900"),
+            ("sample-admin", "admin-client", "openid email", "300"),
+        ]:
+            self.assertEqual(auth[name]["type"], "oidc")
+            self.assertEqual(auth[name]["on-unauthenticated-request"], "authenticate")
+            self.assertEqual(auth[name]["scope"], scope)
+            self.assertEqual(auth[name]["session-timeout"], timeout)
+            self.assertEqual(auth[name]["session-cookie"], f"AuthSession-example-{name}")
+            self.assertEqual(json.loads(auth[name]["idp-oidc"]), {**provider, "secretName": secret})
+        for invalid in [{}, {**provider, "secretName": ""}, {**provider, "scope": "email"},
+                        {**provider, "sessionTimeout": 0}, {**provider, "tokenEndpoint": "http://id.example.org"}]:
+            with self.subTest(oidc=invalid):
+                render(self.chart, self.base, {**values, "http": {**route, "oidc": invalid}}, success=False)
+        for http in [route, {"exposure": "private", "also": {"reports": route}}]:
+            render(self.chart, self.base, {**values, "http": http, "render": {"routing": "gateway"}}, success=False)
+        render(self.chart, {"domain": "example.org", "http": route, "workload": "resources",
+                            "response": {"status": 403, "body": "denied"}}, success=False)
+
     def test_additional_routes_share_the_port_and_health_check(self):
         values = {
             "domain": "example.com",

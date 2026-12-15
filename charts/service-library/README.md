@@ -6,7 +6,7 @@ The templates behind the [service chart](../service/README.md), packaged as a He
 # Chart.yaml
 dependencies:
   - name: service-library
-    version: 0.2.0
+    version: 0.3.0
     repository: oci://ghcr.io/mitis-cloud/charts
 ```
 
@@ -16,6 +16,7 @@ dependencies:
 | --- | --- | --- |
 | `mitis.service.render` | `(dict "root" $ "values" <service definition>)` | Every resource the service chart would render for that definition, as YAML documents. |
 | `mitis.service.defaults` | none | The service chart's default values as YAML; `mitis.service.render` applies them before the definition. |
+| `mitis.service.oidcAnnotations` | `(dict "root" $ "name" <route name> "oidc" <http.oidc settings>)` | Authentication annotations for an HTTPS Ingress managed by an operator. |
 | `mitis.service.processInputs`, `mitis.service.inputResources` | see the [integration guide](../../docs/integrations.md#native-chart-composition) | Input Secrets and ConfigMaps for a workload the library does not render. |
 
 A definition uses the [service vocabulary](../service/README.md) and passes the same semantic validation. Other named templates are internal and can change in any release.

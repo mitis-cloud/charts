@@ -1,3 +1,19 @@
+{{- define "mitis.service.oidcAnnotations" -}}
+{{- $oidc := required "oidc needs provider settings" .oidc -}}
+{{- if not $oidc.secretName -}}{{ fail "oidc.secretName must reference a client Secret" }}{{- end -}}
+{{- range $key := list "issuer" "authorizationEndpoint" "tokenEndpoint" "userInfoEndpoint" -}}
+{{- if not (regexMatch "^https://[a-zA-Z0-9.-]+(:[0-9]+)?(/[^[:space:]#]*)?$" (get $oidc $key)) -}}{{ fail (printf "oidc.%s requires an HTTPS URL" $key) }}{{- end -}}
+{{- end -}}
+{{- with $oidc }}
+alb.ingress.kubernetes.io/auth-type: oidc
+alb.ingress.kubernetes.io/auth-on-unauthenticated-request: authenticate
+alb.ingress.kubernetes.io/auth-idp-oidc: {{ pick . "issuer" "authorizationEndpoint" "tokenEndpoint" "userInfoEndpoint" "secretName" | toJson | quote }}
+alb.ingress.kubernetes.io/auth-scope: {{ .scope | default "openid" | quote }}
+alb.ingress.kubernetes.io/auth-session-cookie: {{ printf "AuthSession-%s-%s" $.root.Release.Namespace $.name | quote }}
+alb.ingress.kubernetes.io/auth-session-timeout: {{ .sessionTimeout | default 900 | quote }}
+{{- end }}
+{{- end -}}
+
 {{- /* One external route to the service: the primary http entry or an http.also entry, sharing the backend port and health check. */ -}}
 {{- define "mitis.service.route" -}}
 {{- $root := .root -}}
@@ -71,6 +87,9 @@ metadata:
     alb.ingress.kubernetes.io/target-type: ip
     alb.ingress.kubernetes.io/listen-ports: {{ ternary "[{\"HTTP\":80},{\"HTTPS\":443}]" "[{\"HTTPS\":443}]" ($route.redirectFromHttp | default false) | quote }}
     alb.ingress.kubernetes.io/ssl-redirect: '443'
+    {{- if hasKey $route "oidc" }}
+    {{- include "mitis.service.oidcAnnotations" (dict "root" $root "name" $name "oidc" $route.oidc) | nindent 4 }}
+    {{- end }}
     {{- if hasKey $route "priority" }}
     alb.ingress.kubernetes.io/group.order: {{ $route.priority | quote }}
     {{- end }}
