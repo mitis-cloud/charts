@@ -53,6 +53,11 @@
 {{- else if $v.updates.smoke -}}{{ fail "updates.smoke requires canary strategy" }}
 {{- end -}}
 {{- if $v.http -}}
+{{- range $route := prepend (values ($v.http.also | default dict)) $v.http -}}
+{{- if and $route (hasKey $route "oidc") -}}
+{{- if or $v.response (ne $v.render.routing "ingress") -}}{{ fail "oidc requires ingress routing to a running service" }}{{- end -}}
+{{- end -}}
+{{- end -}}
 {{- if and (not $v.response) (not (hasKey $v.ports ($v.http.port | default "http"))) -}}{{ fail "http.port must identify a declared port" }}{{- end -}}
 {{- if and (not $v.http.hostname) (not $v.domain) -}}{{ fail "http requires hostname or domain" }}{{- end -}}
 {{- with ($v.http.healthcheck | default dict).port -}}
