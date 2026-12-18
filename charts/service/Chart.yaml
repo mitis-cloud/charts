@@ -2,11 +2,11 @@ apiVersion: v2
 name: service
 description: An opinionated service definition with explicit helpers, inputs, storage, and delivery behavior.
 type: application
-version: 0.9.0
+version: 0.9.1
 kubeVersion: '>=1.35.0-0'
 dependencies:
   - name: service-library
-    version: 0.3.0
+    version: 0.3.1
     repository: file://../service-library
 home: https://github.com/mitis-cloud/charts
 sources:

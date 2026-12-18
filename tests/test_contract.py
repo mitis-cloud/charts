@@ -513,6 +513,19 @@ class ServiceContract(unittest.TestCase):
             next(iter(resource(docs, "ConfigMap")["data"].values())),
         )
         self.assertEqual(1, sum(d["kind"] == "PersistentVolumeClaim" for d in docs))
+        argo_docs = render(
+            self.chart,
+            ROOT / "examples/service/storage.yaml",
+            {"render": {"engine": "argo", "order": 1}},
+        )
+        self.assertEqual(
+            resource(argo_docs, "Deployment")["metadata"]["annotations"][
+                "argocd.argoproj.io/sync-wave"
+            ],
+            resource(argo_docs, "PersistentVolumeClaim")["metadata"]["annotations"][
+                "argocd.argoproj.io/sync-wave"
+            ],
+        )
 
     def test_false_facts_and_apex_routes(self):
         docs = render(
