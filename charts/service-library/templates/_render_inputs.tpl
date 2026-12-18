@@ -19,7 +19,7 @@ metadata:
     helm.sh/resource-policy: keep
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
     {{- end }}
-    {{- include "mitis.service.wave" (dict "root" $root "wave" -20) | nindent 4 }}
+    {{- include "mitis.service.wave" (dict "root" $root "wave" 0) | nindent 4 }}
 spec:
   accessModes: [ReadWriteMany]
   volumeMode: Filesystem
